@@ -1,0 +1,12 @@
+# Stand-in for a user's %APPDATA%\Jarvis\config.toml during tests (generic example data).
+[protect]
+paths = ["~/Downloads/Acme", "~/Downloads/Taxes", "~/Downloads/Ledger", "~/Downloads/Ledger_Full_2024"]
+keywords = ["Acme", "Taxes", "Ledger"]
+
+[weather]
+label = "Springfield"
+lat = 39.8
+lon = -89.6
+
+[nightly]
+exclude_paths = ["~/Downloads/02_Media/Course_LM", "~/Downloads/02_Media/Movies", "~/Downloads/03_Software", "~/Downloads/_to_delete"]

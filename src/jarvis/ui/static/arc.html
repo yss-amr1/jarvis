@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>J.A.R.V.I.S.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/arc.css">
+</head>
+<body data-mode="full" data-state="idle" data-palette="cyan">
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<main class="full" aria-label="J.A.R.V.I.S. heads-up display">
+  <header class="top">
+    <div class="clock"><span id="time">--:--</span><span id="secs">:--</span><small id="date">—</small></div>
+    <div class="mark-small">PERSONAL INTERFACE · LOCAL</div>
+    <div class="place"><span id="w-temp">--°</span><small id="w-label">—</small><small id="w-cond">—</small></div>
+  </header>
+
+  <section class="left">
+    <div class="panel">
+      <h2>YOU SAID</h2>
+      <p id="you" class="you">Say something…</p>
+    </div>
+    <div class="panel grow">
+      <h2>J.A.R.V.I.S.</h2>
+      <p id="reply" class="reply"></p>
+    </div>
+    <div class="panel">
+      <h2>ON SCREEN</h2>
+      <ol id="steps" class="steps"></ol>
+    </div>
+  </section>
+
+  <section class="center">
+    <svg id="reactor" viewBox="-300 -300 600 600" role="img" aria-label="Jarvis state">
+      <defs>
+        <radialGradient id="core-glow">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity=".95"/>
+          <stop offset="45%" stop-color="var(--accent)" stop-opacity=".35"/>
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g filter="url(#glow)">
+        <circle class="ring r-outer" r="280"/>
+        <g class="spin s1"><circle class="ticks" r="262"/></g>
+        <g class="spin s2"><circle class="arc a1" r="236"/><circle class="arc a2" r="222"/></g>
+        <g class="spin s3"><circle class="arc a3" r="196"/></g>
+        <g class="spin s4"><circle class="ticks fine" r="176"/></g>
+        <g id="wave"></g>
+        <g class="spin s5"><circle class="arc a4" r="138"/><circle class="arc a5" r="126"/></g>
+        <circle id="pulse" class="pulse" r="104"/>
+        <circle class="core" r="92" fill="url(#core-glow)"/>
+        <g class="spin s6"><circle class="arc a6" r="66"/></g>
+        <circle class="hub" r="38"/>
+      </g>
+    </svg>
+    <h1 class="wordmark" aria-label="J.A.R.V.I.S.">J.A.R.V.I.S.</h1>
+    <div class="state-line"><span class="dot"></span><span id="state">STANDBY</span><span id="model" class="model"></span></div>
+  </section>
+
+  <section class="right">
+    <div class="panel">
+      <h2>SYSTEM</h2>
+      <div class="bar"><label>CPU</label><i><b id="cpu-b"></b></i><span id="cpu">--</span></div>
+      <div class="bar"><label>RAM</label><i><b id="ram-b"></b></i><span id="ram">--</span></div>
+      <div class="bar"><label>DISK</label><i><b id="disk-b"></b></i><span id="disk">--</span></div>
+      <div class="bar"><label>PWR</label><i><b id="bat-b"></b></i><span id="bat">--</span></div>
+      <div class="kv"><span>NET ↓ <b id="down">--</b></span><span>↑ <b id="up">--</b></span></div>
+    </div>
+    <div class="panel">
+      <h2>CLAUDE LIMITS</h2>
+      <div class="bar"><label>5 H</label><i><b id="u5-b"></b></i><span id="u5">--</span></div>
+      <small id="u5-reset" class="reset"></small>
+      <div class="bar"><label>WEEK</label><i><b id="u7-b"></b></i><span id="u7">--</span></div>
+      <small id="u7-reset" class="reset"></small>
+    </div>
+    <div class="panel">
+      <h2>FORECAST</h2>
+      <svg id="spark" viewBox="0 0 240 60" preserveAspectRatio="none" aria-label="Temperature, next 12 hours"></svg>
+      <div class="kv"><span id="spark-a">--</span><span id="spark-b">--</span></div>
+    </div>
+  </section>
+
+  <footer class="bottom"><span>ESC · CLOSE</span><span id="hint">SAY “HEY JARVIS” TO INTERRUPT</span><span id="date2"></span></footer>
+</main>
+
+<div class="strip" aria-live="polite">
+  <span class="mini-ring" aria-hidden="true"></span>
+  <b>J.A.R.V.I.S.</b>
+  <span id="strip-state">WORKING</span>
+  <span id="strip-action" class="action">—</span>
+</div>
+
+<script src="/static/arc.js"></script>
+</body>
+</html>

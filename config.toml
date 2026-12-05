@@ -1,0 +1,142 @@
+# Jarvis configuration. Edit freely; restart Jarvis to apply.
+# Paths may use ~ for your user folder.
+
+followup_seconds = 15          # stay awake after answering (no wake word needed)
+time_offset_minutes = 0        # if your PC clock is wrong, e.g. -60 when it runs 1 h ahead (set in your own config)
+
+[audio]
+input_device = ""              # "" = Windows default; or part of the name ("Realtek"), or an index (see: python -m jarvis.devices_cli)
+output_device = ""
+
+[wake]
+model = "hey_jarvis"           # openWakeWord pretrained model
+threshold = 0.5                # normal detection threshold
+speaking_threshold = 0.75      # stricter while Jarvis talks (laptop speakers echo); lower it if you use headphones
+candidate_threshold = 0.25     # bare "jarvis": weak hit -> record -> accepted only if transcript starts with "jarvis"
+refractory_seconds = 1.5
+
+[vad]
+speech_threshold = 0.5
+end_silence_seconds = 1.1
+start_timeout_seconds = 5.0
+max_utterance_seconds = 20.0
+
+# How Jarvis signs in to Claude: "claude-account" (Claude Pro/Max login, never an API key)
+# or "anthropic-key" (pay-per-use key from the JARVIS_ANTHROPIC_API_KEY environment variable).
+[auth]
+mode = "claude-account"
+
+[stt]
+model = "small.en"             # tiny.en | base.en | small.en | distil-small.en | medium.en
+compute_type = "int8"
+beam_size = 1
+cloud = "groq"                 # cloud Whisper large (needs GROQ_API_KEY env var; falls back to the local model)
+cloud_model = "whisper-large-v3"   # full model: best with accents (turbo is faster, less accurate)
+prompt = "A conversation with Jarvis, a voice assistant."        # add names/words Jarvis keeps mishearing
+
+[tts]
+voice = "models/piper/en_GB-alan-medium.onnx"   # one fixed voice; any Piper .onnx works
+length_scale = 1.12            # >1 = slower, calmer
+sentence_silence = 0.15
+
+[confirm]
+timeout_seconds = 10           # silence or anything unclear = NO
+
+[claude]
+permission_mode = "default"    # default | acceptEdits | dontAsk | bypassPermissions | plan | auto
+cap_at_5h_utilization = 0.90   # at/above this 5h usage, heavy/max requests use the "hard" tier; 0 disables
+tools = ["Read", "Write", "Edit", "Glob", "Grep", "Bash", "PowerShell", "WebSearch", "WebFetch"]
+
+[claude.router]
+model = "haiku"
+effort = "low"
+timeout_seconds = 6.0
+
+# Tier table: edit models (aliases haiku/sonnet/opus or full model IDs) and effort
+# (low | medium | high | xhigh | max; "" = don't send an effort setting).
+[claude.tiers.simple]
+model = "haiku"
+effort = "low"
+description = "chit-chat, quick facts, time/weather-style questions, short answers, simple PC commands (open an app, volume, music). Never for writing code, and never for doing things on screen (clicking, typing into apps, multi-step tasks in apps)."
+
+[claude.tiers.default]
+model = "sonnet"
+effort = "medium"
+description = "anything normal, including doing things on screen in apps (clicking, typing, navigating); use when unsure"
+
+[claude.tiers.hard]
+model = "sonnet"
+effort = "high"
+description = "writing, editing or reviewing code of any size, multi-step reasoning, analysis, planning, file work with several steps"
+
+[claude.tiers.heavy]
+model = "opus"
+effort = "medium"
+description = "complex coding or architecture, long research, tricky problems"
+
+[claude.tiers.max]
+model = "opus"
+effort = "high"
+description = "only when explicitly asked to think hard / use the best model, or clearly very hard"
+
+# Spoken overrides: phrase -> tier. Matched at the start or end of the request, removed before sending.
+[claude.overrides]
+"think really hard" = "max"
+"think hard" = "max"
+"use the best model" = "max"
+"use opus" = "heavy"
+"think harder" = "hard"
+"think carefully" = "hard"
+"use sonnet" = "default"
+"use haiku" = "simple"
+"quick answer" = "simple"
+"quickly" = "simple"
+
+[paths]
+workspace = "~/JarvisWorkspace"   # Claude's working folder; outputs/ and screenshots/ go here
+vault = "~/JarvisVault"           # Obsidian vault (memory)
+data = "data"                     # relative to the project folder
+logs = "logs"
+models = "models"
+
+[ui]
+enabled = true
+port = 8765
+pill = true
+palette = "cyan"                  # cyan | blue | ember | ice
+
+[weather]
+label = ""                    # your city (the installer writes it to %APPDATA%\Jarvis\config.toml)
+lat = 0.0
+lon = 0.0
+
+[nightly]
+approved = false              # set to true after reviewing: python -m jarvis.nightly --dry-run
+start = "01:00"
+end = "07:00"
+require_ac = true
+idle_seconds = 120
+text_model = "qwen3:4b"
+vision_model = "qwen2.5vl:3b"
+embed_model = "qwen3-embedding:0.6b"
+sources = ["~/.claude/uploads", "~/.claude/projects", "~/Downloads"]
+exclude_dirs = ["node_modules", ".venv", "venv", "site-packages", "__pycache__", ".git", "dist", "build"]
+exclude_paths = []            # folders the nightly indexer must skip
+image_ext = [".jpg", ".jpeg", ".png", ".heic", ".webp"]
+document_ext = [".pdf", ".docx", ".xlsx", ".pptx", ".txt", ".md", ".csv"]
+audio_ext = [".mp3", ".m4a", ".wav", ".ogg"]
+
+# Absolute limits (enforced in code): never read, written, indexed, shown to Claude or clicked.
+[protect]
+paths = []                    # your private folders, e.g. ["~/Documents/Taxes"] (put them in your own config)
+keywords = []                 # names that must never be touched, e.g. ["Payroll"]
+programs = ["regedit.exe", "mmc.exe", "diskpart.exe", "msconfig.exe", "gpedit.exe", "secpol.exe",
+            "SystemPropertiesAdvanced.exe", "SystemPropertiesProtection.exe", "SecHealthUI.exe",
+            "rstrui.exe", "taskschd.exe", "compmgmt.exe", "devmgmt.exe", "services.exe", "eventvwr.exe"]
+system_folder_names = ["Windows", "System32", "SysWOW64", "Program Files", "Program Files (x86)", "ProgramData", "Boot", "Recovery"]
+
+# Full-screen J.A.R.V.I.S. HUD: opens on the wake word, shrinks to a strip while Jarvis works on screen.
+[hud]
+fullscreen_on_wake = true
+monitor = 0
+strip_while_working = true

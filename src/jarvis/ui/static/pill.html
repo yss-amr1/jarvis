@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jarvis pill</title>
+<link rel="stylesheet" href="/static/hud.css">
+<style>
+  html, body { background: transparent; overflow: hidden; background-image: none; }
+  body::before { display: none; }
+  .pill { position: fixed; inset: 4px; display: flex; align-items: center; gap: 10px; padding: 0 14px;
+    background: rgba(10, 20, 28, .94); border: 1px solid var(--accent-dim); border-radius: 28px; transition: opacity .8s; }
+  .pill.idle { opacity: .35; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--faint); box-shadow: 0 0 0 3px var(--accent-glow); flex: none; }
+  .listening .dot, .followup .dot { background: var(--accent); }
+  .thinking .dot { background: var(--t-hard); }
+  .speaking .dot { background: var(--good); }
+  .muted .dot { background: var(--crit); }
+  .txt { min-width: 0; font: 12px var(--sans); }
+  .txt b { display: block; font: 10px var(--mono); letter-spacing: .18em; color: var(--accent); text-transform: uppercase; }
+  .txt span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+</style>
+</head>
+<body>
+<div class="pill idle" id="pill"><div class="dot"></div><div class="txt"><b id="st">idle</b><span id="tx">Say “hey Jarvis”.</span></div></div>
+<script>
+const pill = document.getElementById("pill"), st = document.getElementById("st"), tx = document.getElementById("tx");
+let idleTimer = null;
+function show(state, text) {
+  pill.className = "pill " + state;
+  st.textContent = state;
+  if (text) tx.textContent = text;
+  clearTimeout(idleTimer);
+  if (state === "idle") idleTimer = setTimeout(() => pill.classList.add("idle"), 6000); else pill.classList.remove("idle");
+}
+fetch("/api/snapshot").then(r => r.json()).then(s => { document.body.dataset.palette = s.palette; show(s.muted ? "muted" : s.state, s.reply || s.transcript); });
+function connect() {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onmessage = m => {
+    const e = JSON.parse(m.data);
+    if (e.kind === "state") show(e.state);
+    else if (e.kind === "transcript") show("thinking", "You: " + e.text);
+    else if (e.kind === "reply_done") tx.textContent = e.text;
+    else if (e.kind === "ui" && e.action === "palette") document.body.dataset.palette = e.value;
+  };
+  ws.onclose = () => setTimeout(connect, 2000);
+}
+connect();
+</script>
+</body>
+</html>

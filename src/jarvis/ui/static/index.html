@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis</title>
+<link rel="stylesheet" href="/static/hud.css">
+</head>
+<body data-palette="cyan" data-state="idle">
+<header>
+  <div class="brand"><b>JARVIS</b><span>PERSONAL ASSISTANT / LOCAL NODE</span></div>
+  <div class="status-chip" id="state-chip">idle</div>
+  <button class="icon-btn" id="mute-btn" type="button">MUTE</button>
+  <div class="spacer"></div>
+  <div class="palette" role="group" aria-label="Palette">PALETTE
+    <button type="button" data-p="cyan">CYAN</button><button type="button" data-p="blue">BLUE</button>
+    <button type="button" data-p="ember">EMBER</button><button type="button" data-p="ice">ICE</button>
+  </div>
+  <div class="clock"><b id="clock">--:--:--</b><span id="date">—</span></div>
+</header>
+
+<main>
+  <section class="col">
+    <div class="panel">
+      <h2><small>ENV.01</small> Local conditions <span class="tag" id="wx-tag">—</span></h2>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="big" id="wx-temp">--<sup>°C</sup></div>
+        <div style="text-align:right"><b id="wx-label" style="font:500 12px var(--mono);letter-spacing:.12em">—</b><br><span class="muted" id="wx-cond">—</span></div>
+      </div>
+      <div class="kv">
+        <div><span>Wind</span><b id="wx-wind">—</b></div>
+        <div><span>Humidity</span><b id="wx-hum">—</b></div>
+        <div><span>Updated</span><b id="wx-upd">—</b></div>
+      </div>
+      <div class="hours" id="wx-hours"></div>
+    </div>
+
+    <div class="panel grow">
+      <h2><small>SYS.02</small> PC vitals <span class="tag" id="bat-tag">—</span></h2>
+      <div class="meter"><div class="row"><span>CPU</span><b id="cpu-val">—</b></div>
+        <div class="spark" id="cpu-spark"><svg viewBox="0 0 300 48" preserveAspectRatio="none" aria-label="CPU history"></svg></div></div>
+      <div class="meter"><div class="row"><span>Memory</span><b id="ram-val">—</b></div><div class="bar" id="ram-bar"></div></div>
+      <div class="meter"><div class="row"><span>Disk C:</span><b id="disk-val">—</b></div><div class="bar" id="disk-bar"></div></div>
+      <div class="meter"><div class="row"><span>Network</span><b id="net-val">—</b></div></div>
+      <table class="procs" aria-label="Top processes"><tbody id="procs"></tbody></table>
+    </div>
+  </section>
+
+  <section class="col center">
+    <div class="greeting"><h1 id="greet">Good evening, <em>sir.</em></h1><p id="sub">Systems nominal.</p></div>
+    <div class="core">
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <g class="spin"><circle cx="200" cy="200" r="190" fill="none" stroke="var(--line-2)" stroke-width="1"/>
+          <circle cx="200" cy="200" r="182" fill="none" stroke="var(--accent-dim)" stroke-width="6" stroke-dasharray="2 10"/></g>
+        <g class="spin rev"><circle cx="200" cy="200" r="160" fill="none" stroke="var(--accent)" stroke-width="18" stroke-dasharray="60 26" opacity=".45"/></g>
+        <circle cx="200" cy="200" r="128" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="14 9" opacity=".8" class="spin"/>
+        <circle id="pulse" cx="200" cy="200" r="96" fill="var(--accent-glow)" stroke="var(--accent)" stroke-width="2"/>
+      </svg>
+      <div class="label"><span>Core state</span><b id="core-state">idle</b><span id="core-model">—</span></div>
+    </div>
+    <div class="panel grow chat" style="width:100%;max-width:760px">
+      <h2><small>COM.02</small> Chat <span class="hint">type here, or say “hey Jarvis”</span>
+        <button class="icon-btn" id="new-chat" type="button" title="Save this chat and start a new one">NEW CHAT</button></h2>
+      <div class="chat-msgs" id="chat-msgs" aria-live="polite"></div>
+      <form class="chat-form" id="chat-form">
+        <textarea id="chat-input" rows="1" maxlength="4000" placeholder="Message Jarvis…  (Enter = send, Shift+Enter = new line)"></textarea>
+        <button class="icon-btn" type="submit">SEND</button>
+      </form>
+    </div>
+    <div class="panel log-panel" style="width:100%;max-width:760px">
+      <h2><small>COM.03</small> Assistant log <span class="tag" id="log-tag">live</span></h2>
+      <ul class="log" id="log"></ul>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="panel">
+      <h2><small>CLD.04</small> Claude usage <span class="tag" id="usage-tag">—</span></h2>
+      <div class="gauges">
+        <div class="gauge" id="g5"></div>
+        <div class="gauge" id="g7"></div>
+      </div>
+      <div class="donut-wrap">
+        <svg id="donut" viewBox="0 0 100 100" width="96" height="96" aria-label="Requests by tier"></svg>
+        <ul class="legend" id="legend"></ul>
+      </div>
+      <div class="spark" id="lat-spark">
+        <div class="meter" style="margin:0"><div class="row"><span>Time to first word</span><b id="lat-last">—</b></div></div>
+        <svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-label="Latency history"></svg>
+        <div class="axis"><span id="lat-min">—</span><span id="lat-max">—</span></div>
+      </div>
+    </div>
+    <div class="panel grow">
+      <h2><small>MEM.05</small> Memory <span class="tag" id="mem-tag">—</span></h2>
+      <div class="meter" style="margin:0"><div class="row"><span>Nightly index</span><b id="night-val">—</b></div></div>
+      <div class="progress"><i id="night-bar"></i></div>
+      <div class="chips" id="rag-chips"></div>
+      <h2 style="margin-top:12px"><small>›</small> Recent conversations</h2>
+      <ul class="list" id="convs"></ul>
+    </div>
+  </section>
+</main>
+<div class="tip" id="tip"></div>
+<script src="/static/hud.js"></script>
+</body>
+</html>
